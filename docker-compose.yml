@@ -1,0 +1,43 @@
+# Local development infrastructure for the DRHP platform.
+# Postgres carries the pgvector extension (used later by the evidence/retrieval modules).
+# Start with:  docker compose up -d
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: drhp
+      POSTGRES_USER: drhp
+      POSTGRES_PASSWORD: drhp
+    ports:
+      - "5432:5432"
+    volumes:
+      - drhp-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U drhp"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - drhp-redis:/data
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"    # AMQP
+      - "15672:15672"  # management UI
+    volumes:
+      - drhp-rabbit:/var/lib/rabbitmq
+
+volumes:
+  drhp-pg:
+  drhp-redis:
+  drhp-rabbit:

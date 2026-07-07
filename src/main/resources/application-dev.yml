@@ -1,0 +1,13 @@
+spring:
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    # In dev, allow adopting an existing empty DB without a baseline row.
+    baseline-on-migrate: true
+
+logging:
+  level:
+    com.platform: DEBUG
+    org.springframework.modulith: INFO
