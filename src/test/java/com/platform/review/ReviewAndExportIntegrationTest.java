@@ -78,7 +78,8 @@ class ReviewAndExportIntegrationTest {
                 UUID.randomUUID(), orgId, filingId, "FORM_A", "COMPLETED",
                 "s3://drhp-vault/form_a.md", "hash123", null, Instant.now()
         );
-        when(exportService.generateFormA(orgId, filingId, actorId)).thenReturn(jobDto);
+        // doReturn(...).when(...) avoids re-invoking the earlier throwing stub during re-stubbing.
+        doReturn(jobDto).when(exportService).generateFormA(orgId, filingId, actorId);
 
         ExportJobDto result = exportService.generateFormA(orgId, filingId, actorId);
         assertThat(result.status()).isEqualTo("COMPLETED");

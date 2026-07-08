@@ -26,7 +26,8 @@ class ModuleBoundaryTest {
             "audit", "organization", "user", "auth",
             "document", "extraction", "evidence", "aiintegration",
             "registry", "ruleengine", "capitalstructure", "generation",
-            "consistency", "verification", "review", "export");
+            "consistency", "verification", "review", "export",
+            "filing", "issuer", "merchantbanker", "workflow", "notification", "analytics");
 
 
     @Test
