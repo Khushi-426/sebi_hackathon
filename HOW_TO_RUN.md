@@ -124,16 +124,21 @@ Schema is owned by Flyway (`ddl-auto: validate`) — Hibernate never mutates DDL
 All under `http://localhost:8080`. Auth is via opaque bearer sessions
 (`POST /api/v1/auth/login` → `Authorization: Bearer <token>`).
 
+**API Documentation:** The interactive OpenAPI/Swagger UI is available at [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html).
+
 | Base path | Module | Key operations |
 |---|---|---|
-| `/api/v1/auth` | auth | `POST /login`, `POST /logout` |
+| `/api/v1/auth` | auth | `POST /login` (Rate limited: 5 req/min/IP+User), `POST /logout` |
 | `/api/v1/issuers` | issuer | `POST /` create issuer (CIN-validated); `POST /{id}/parties`, `GET /{id}/parties` |
 | `/api/v1/questionnaires` | issuer | `GET /{code}`; `POST /{code}/responses` (answers → facts); `GET /responses?filingId=` |
 | `/api/v1/merchant-bankers` | merchantbanker | `POST /firms`; `POST /firms/{id}/mandates`; `GET /firms/{id}/mandates` |
 | `/api/v1/filings` | filing | `POST /` (pins rule set); `POST /{id}/transition`; `GET /{id}`, `GET /{id}/history` |
+| `/api/v1/documents` | document | `POST /` (multipart upload to MinIO vault) |
 | `/api/v1/workflows` | workflow | `POST /instances`; `POST /instances/{id}/fire`; `GET /definitions/{name}` |
 | `/api/v1/notifications` | notification | `GET /?recipientId=`; `GET /filing/{filingId}`; `POST /{id}/read`; `POST /preferences` |
 | `/api/v1/analytics` | analytics | `GET /filings/{filingId}/readiness` |
+| `/api/v1/audit` | audit | `GET /?organizationId={id}` (list entries); `GET /verify` (integrity check) |
+| `/api/v1/jobs` | aiintegration | `GET /pending` (worker poll); `POST /{id}/results` (worker push) |
 
 ### Minimal end-to-end smoke walk
 ```bash

@@ -55,6 +55,7 @@ class JsonLogicEvaluator {
             case "<=" -> compareNumeric(args, dataNode) <= 0;
             case "==" -> evaluateEquals(args, dataNode);
             case "!=" -> !evaluateEquals(args, dataNode);
+            case "in" -> evaluateIn(args, dataNode);
             default -> throw new UnsupportedOperationException("Unsupported JsonLogic operator: " + operator);
         };
     }
@@ -89,6 +90,27 @@ class JsonLogicEvaluator {
         if (val1 == null && val2 == null) return true;
         if (val1 == null || val2 == null) return false;
         return val1.equals(val2);
+    }
+
+    private boolean evaluateIn(JsonNode args, JsonNode dataNode) {
+        JsonNode item = resolveValue(args.get(0), dataNode);
+        JsonNode collection = resolveValue(args.get(1), dataNode);
+        
+        if (item == null || collection == null) {
+            return false;
+        }
+        
+        if (collection.isArray()) {
+            for (JsonNode element : collection) {
+                if (item.equals(element)) {
+                    return true;
+                }
+            }
+            return false;
+        } else if (collection.isTextual() && item.isTextual()) {
+            return collection.asText().contains(item.asText());
+        }
+        return false;
     }
 
     private BigDecimal resolveNumeric(JsonNode node, JsonNode dataNode) {

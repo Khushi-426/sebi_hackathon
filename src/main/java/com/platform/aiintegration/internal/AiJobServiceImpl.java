@@ -143,6 +143,15 @@ class AiJobServiceImpl implements AiJobService {
                 .toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<AiJobDto> getPendingJobs() {
+        return jobRepository.findTop10ByStatusOrderByDispatchedAtAsc("DISPATCHED")
+                .stream()
+                .map(AiJob::toDto)
+                .toList();
+    }
+
     private static String resolveRoutingKey(JobType jobType) {
         return switch (jobType) {
             case CLASSIFY -> "ai.classify.dispatch";

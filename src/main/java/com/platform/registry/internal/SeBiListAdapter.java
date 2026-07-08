@@ -1,6 +1,9 @@
 package com.platform.registry.internal;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -11,6 +14,16 @@ import java.util.UUID;
 
 @Component
 class SeBiListAdapter implements RegistryAdapter {
+
+    private static final Logger log = LoggerFactory.getLogger(SeBiListAdapter.class);
+    private final RestClient restClient;
+
+    public SeBiListAdapter(RegistryProperties properties, RestClient.Builder restClientBuilder) {
+        this.restClient = restClientBuilder
+                .baseUrl(properties.sebi().url())
+                .defaultHeader("X-API-Key", properties.sebi().apiKey())
+                .build();
+    }
 
     @Override
     public String getSource() {
@@ -29,20 +42,20 @@ class SeBiListAdapter implements RegistryAdapter {
 
     @Override
     public AdapterPullResult pull(UUID issuerId, Map<String, Object> parameters) {
-        // In-house weekly refresh list check per design §3.10
-        String payload = """
-                {
-                  "source": "SEBI_DEBARRED",
-                  "debarred": false,
-                  "matchedEntities": []
-                }
-                """;
+        String pan = (String) parameters.getOrDefault("pan", "ABCDE1234F");
+        log.info("Pulling SEBI Debarred list for PAN: {}", pan);
+
+        String payload = restClient.get()
+                .uri("/debarred?pan={pan}", pan)
+                .retrieve()
+                .body(String.class);
+
         return new AdapterPullResult(payload, sha256(payload));
     }
 
     @Override
     public void probeHealth() {
-        // Probe in-house list service
+        restClient.get().uri("/health").retrieve().toBodilessEntity();
     }
 
     private String sha256(String input) {

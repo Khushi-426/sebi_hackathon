@@ -31,6 +31,7 @@ The deterministic foundation everything else hangs on. No LLM dependence.
 | `shared` | UUIDv7 ids, `Money` (canonical INR, guardrail G2), `BaseEntity`/`TenantScopedEntity`, domain-event envelope, `TenantContext`, `AuditHashChain` |
 | `audit` | Append-only, **hash-chained** `audit_log` (tamper-evident); writes coupled to the caller's transaction; sensitive reads logged; INSERT-only DB posture |
 | `organization` | Tenancy root (MB firm / issuer); **engagement** as the only cross-tenant bridge, with scoped grants |
+| `document` | Document vault + MinIO upload + extraction orchestration |
 | `user` | Profiles with professional identity (CA/CS/DIN); role templates → permission sets; filing-scoped roles |
 | `auth` | Argon2id credentials; opaque **revocable** Redis sessions (fail-closed on outage); RFC 6238 TOTP MFA (mandatory for MB/admin roles); `CurrentPrincipal` resolver; Spring Security + bearer filter |
 
@@ -83,6 +84,12 @@ baseline-on-migrate.
 - **Fail closed** — session store outage → 503, never an unverified session treated as valid.
 
 ## Next in the build sequence (design §19)
+
+> **UPDATE (July 2026)**: The platform has progressed significantly. We have successfully implemented:
+> - **Phase 3:** Redis-backed rate limiting for authentication.
+> - **Phase 4:** Exposed the tamper-evident hash chain viewer and cryptographic integrity check endpoints.
+> - **Phase 5:** Built the AI worker integration REST contract (polling pending extraction jobs and pushing facts).
+> - **Frontend:** Scaffolded the modern Next.js Merchant Banker Portal in `drhp-frontend`.
 
 2. Data model + document vault + extraction for the 4 highest-value doc types + golden datasets
 3. MCA21 (licensed provider) + RBI/SEBI list adapters

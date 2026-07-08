@@ -28,4 +28,9 @@ public interface AuditService {
      */
     record ChainVerification(boolean intact, long rowsChecked, long firstBrokenSeq) {
     }
+
+    /**
+     * Fetch the audit logs for a given organization (descending order).
+     */
+    java.util.List<AuditLogDto> getLogsByOrganization(java.util.UUID organizationId);
 }

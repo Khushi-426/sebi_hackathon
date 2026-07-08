@@ -39,13 +39,14 @@ Every module is cleanly isolated in `com.platform.<module>` with sealed `interna
 While the entire core backend, domain logic, database schema, and verification engine are complete, the following areas represent future hardening for a live production environment:
 
 1. **Frontend / User Interface**:
-   * Build the React / Next.js Merchant Banker Portal for interactive section review.
+   * ~~Build the React / Next.js Merchant Banker Portal for interactive section review.~~ *(Scaffolded and initialized in `drhp-frontend` with a premium Vanilla CSS layout)*
    * Implement PDF bounding box highlighting using PDF.js to render exact coordinates from `evidence_mapping`.
    * Create the Issuer Onboarding & Questionnaire wizard UI.
 2. **Live External Connectors**:
    * Replace stubbed domain event rails in `consistency` with live HTTP/REST client adapters for MCA21 (Registrar of Companies), GSTN (Tax network), ECourts (Litigation), and EPFO (Employee headcount).
 3. **LLM Provider Bindings**:
    * Connect `aiintegration` to live Google Cloud Vertex AI / Gemini Pro APIs for document OCR and schema extraction (currently decoupled via clean interfaces).
+   * **Update:** We have successfully built the REST contract for the simulated Python worker (`GET /api/v1/jobs/pending` and `POST /api/v1/jobs/{id}/results`).
 4. **Cloud Infrastructure Setup**:
    * Provision RabbitMQ clusters for asynchronous background extraction and AI job queues.
    * Configure AWS S3 / MinIO buckets for secure document vault storage with pre-signed URL generation.

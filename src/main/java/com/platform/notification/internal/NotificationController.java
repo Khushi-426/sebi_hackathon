@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.UUID;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /** {@code /api/v1/notifications/**} — in-app inbox and preferences. */
 @RestController
@@ -28,33 +30,38 @@ class NotificationController {
         this.notificationService = notificationService;
     }
 
+    @Operation(summary = "Get Inbox", description = "Retrieves notifications for a user.")
     @GetMapping
     List<NotificationDto> inbox(@RequestParam UUID recipientId,
                                 @RequestParam(defaultValue = "false") boolean unreadOnly) {
         return notificationService.forRecipient(recipientId, unreadOnly);
     }
 
+    @Operation(summary = "Get Filing Feed", description = "Retrieves notifications for a specific filing.")
     @GetMapping("/filing/{filingId}")
     List<NotificationDto> filingFeed(@PathVariable UUID filingId) {
         return notificationService.forFiling(filingId);
     }
 
+    @Operation(summary = "Mark Read", description = "Marks a notification as read.")
     @PostMapping("/{notificationId}/read")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void markRead(@PathVariable UUID notificationId) {
         notificationService.markRead(notificationId);
     }
 
+    @Operation(summary = "Set Preference", description = "Updates notification preferences for a user.")
     @PostMapping("/preferences")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void setPreference(@RequestBody @jakarta.validation.Valid PreferenceRequest r) {
         notificationService.setPreference(r.userId(), r.category(), r.inApp(), r.email());
     }
 
+    @Schema(description = "Request to update notification preferences")
     record PreferenceRequest(
-            @NotNull UUID userId,
-            @NotBlank String category,
-            boolean inApp,
-            boolean email) {
+            @Schema(description = "User ID") @NotNull UUID userId,
+            @Schema(description = "Notification Category") @NotBlank String category,
+            @Schema(description = "In-App Notification Preference") boolean inApp,
+            @Schema(description = "Email Notification Preference") boolean email) {
     }
 }

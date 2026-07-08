@@ -86,6 +86,57 @@ class RuleSeeder {
             );
             seededRuleIds.add(catalogService.createRule(rpt).id());
 
+            RuleDto trackRecord = new RuleDto(
+                    null,
+                    "ELIG-TRACK-01",
+                    "BOTH",
+                    "ELIGIBILITY",
+                    "BLOCKING",
+                    LocalDate.of(2025, 4, 1),
+                    null,
+                    "ICDR Chapter IX",
+                    "The company must have an operating track record of at least 3 years.",
+                    "{\">=\": [ {\"var\": \"fact:COMPANY.track_record_years\"}, 3 ]}",
+                    100,
+                    "PROFESSIONAL_CERTIFIED",
+                    null
+            );
+            seededRuleIds.add(catalogService.createRule(trackRecord).id());
+
+            RuleDto postIssueCap = new RuleDto(
+                    null,
+                    "ELIG-CAP-01",
+                    "BOTH",
+                    "ELIGIBILITY",
+                    "BLOCKING",
+                    LocalDate.of(2025, 4, 1),
+                    null,
+                    "ICDR Chapter IX",
+                    "Post-issue paid-up capital must not exceed INR 25 crores.",
+                    "{\"<=\": [ {\"var\": \"fact:CAPITAL.post_issue_paid_up_capital_inr\"}, 250000000 ]}",
+                    100,
+                    "PROFESSIONAL_CERTIFIED",
+                    null
+            );
+            seededRuleIds.add(catalogService.createRule(postIssueCap).id());
+
+            RuleDto debarment = new RuleDto(
+                    null,
+                    "ELIG-DEBAR-01",
+                    "BOTH",
+                    "ELIGIBILITY",
+                    "BLOCKING",
+                    LocalDate.of(2025, 4, 1),
+                    null,
+                    "ICDR Chapter IX",
+                    "Promoters and Directors must not be debarred by SEBI.",
+                    "{\"==\": [ {\"var\": \"fact:REGISTRY.sebi_debarred\"}, false ]}",
+                    100,
+                    "SYSTEM_VERIFIED",
+                    null
+            );
+            seededRuleIds.add(catalogService.createRule(debarment).id());
+
             RuleSetVersionDto draftSet = catalogService.createRuleSetVersion(
                     "SEBI ICDR 2025 SME Pilot Set",
                     "BOTH",

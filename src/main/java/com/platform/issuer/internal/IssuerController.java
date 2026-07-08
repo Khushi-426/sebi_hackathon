@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /** {@code /api/v1/issuers/**} — issuer master and party registries. */
 @RestController
@@ -33,22 +35,26 @@ class IssuerController {
         this.issuerService = issuerService;
     }
 
+    @Operation(summary = "Create Issuer", description = "Creates a new issuer profile.")
     @PostMapping
     IssuerDto create(@RequestBody @jakarta.validation.Valid CreateIssuerRequest r) {
         return issuerService.create(new CreateIssuerCommand(r.organizationId(), r.cin(), r.pan(),
                 r.gstin(), r.legalName(), r.nicCode(), r.incorporationDate(), r.registeredOffice()));
     }
 
+    @Operation(summary = "Get Issuer", description = "Retrieves an issuer profile by ID.")
     @GetMapping("/{issuerId}")
     IssuerDto get(@PathVariable UUID issuerId) {
         return issuerService.require(issuerId);
     }
 
+    @Operation(summary = "Add Party", description = "Adds a party (e.g., Director, Promoter) to an issuer.")
     @PostMapping("/{issuerId}/parties")
     PartyDto addParty(@PathVariable UUID issuerId, @RequestBody @jakarta.validation.Valid PartyRequest r) {
         return issuerService.addParty(issuerId, r.partyType(), r.name(), r.identifier(), r.role());
     }
 
+    @Operation(summary = "Get Parties", description = "Lists parties associated with an issuer, optionally filtered by type.")
     @GetMapping("/{issuerId}/parties")
     List<PartyDto> parties(@PathVariable UUID issuerId, @RequestParam(required = false) PartyType partyType) {
         return issuerService.parties(issuerId, partyType);
@@ -59,21 +65,23 @@ class IssuerController {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
     }
 
+    @Schema(description = "Request to create an issuer")
     record CreateIssuerRequest(
-            @NotNull UUID organizationId,
-            @NotBlank String cin,
-            String pan,
-            String gstin,
-            @NotBlank String legalName,
-            String nicCode,
-            LocalDate incorporationDate,
-            String registeredOffice) {
+            @Schema(description = "Organization ID") @NotNull UUID organizationId,
+            @Schema(description = "Corporate Identification Number") @NotBlank String cin,
+            @Schema(description = "Permanent Account Number") String pan,
+            @Schema(description = "GST Identification Number") String gstin,
+            @Schema(description = "Legal Name") @NotBlank String legalName,
+            @Schema(description = "NIC Code") String nicCode,
+            @Schema(description = "Date of Incorporation") LocalDate incorporationDate,
+            @Schema(description = "Registered Office Address") String registeredOffice) {
     }
 
+    @Schema(description = "Request to add a party to an issuer")
     record PartyRequest(
-            @NotNull PartyType partyType,
-            @NotBlank String name,
-            String identifier,
-            String role) {
+            @Schema(description = "Type of party") @NotNull PartyType partyType,
+            @Schema(description = "Name of the party") @NotBlank String name,
+            @Schema(description = "Identifier (e.g., DIN/PAN)") String identifier,
+            @Schema(description = "Role description") String role) {
     }
 }

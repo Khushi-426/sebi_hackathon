@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /** {@code /api/v1/analytics/**} — read-only readiness and quality projections. */
 @RestController
@@ -20,6 +22,7 @@ class AnalyticsController {
         this.analyticsService = analyticsService;
     }
 
+    @Operation(summary = "Get Readiness", description = "Calculates the readiness score of a filing.")
     @GetMapping("/filings/{filingId}/readiness")
     ReadinessScoreDto readiness(@PathVariable UUID filingId) {
         return analyticsService.readiness(filingId);

@@ -13,4 +13,7 @@ interface AuditLogRepository extends JpaRepository<AuditLog, UUID> {
 
     /** Full chain in append order, for integrity verification. */
     List<AuditLog> findAllByOrderBySeqAsc();
+
+    /** Fetch audit logs for an organization. */
+    List<AuditLog> findByOrganizationIdOrderBySeqDesc(UUID organizationId);
 }

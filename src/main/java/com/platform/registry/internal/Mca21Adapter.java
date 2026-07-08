@@ -1,6 +1,9 @@
 package com.platform.registry.internal;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -11,6 +14,16 @@ import java.util.UUID;
 
 @Component
 class Mca21Adapter implements RegistryAdapter {
+
+    private static final Logger log = LoggerFactory.getLogger(Mca21Adapter.class);
+    private final RestClient restClient;
+
+    public Mca21Adapter(RegistryProperties properties, RestClient.Builder restClientBuilder) {
+        this.restClient = restClientBuilder
+                .baseUrl(properties.mca21().url())
+                .defaultHeader("X-API-Key", properties.mca21().apiKey())
+                .build();
+    }
 
     @Override
     public String getSource() {
@@ -29,30 +42,20 @@ class Mca21Adapter implements RegistryAdapter {
 
     @Override
     public AdapterPullResult pull(UUID issuerId, Map<String, Object> parameters) {
-        // Simulates integration with licensed provider (Probe42/Karza/Tofler per design §3.10)
-        String payload = """
-                {
-                  "source": "MCA21",
-                  "companyMaster": {
-                    "cin": "U72900MH2020PTC123456",
-                    "companyName": "SYNTHETIC SME TECHNOLOGIES PRIVATE LIMITED",
-                    "dateOfIncorporation": "2020-04-15",
-                    "paidUpCapital": 50000000.00,
-                    "status": "Active"
-                  },
-                  "directors": [
-                    { "din": "01234567", "name": "RAJESH SHARMA", "designation": "Managing Director" },
-                    { "din": "07654321", "name": "ANITA VERMA", "designation": "Director" }
-                  ],
-                  "charges": []
-                }
-                """;
+        String cin = (String) parameters.getOrDefault("cin", "U72900MH2020PTC123456");
+        log.info("Pulling MCA21 data for CIN: {}", cin);
+
+        String payload = restClient.get()
+                .uri("/company/{cin}", cin)
+                .retrieve()
+                .body(String.class);
+
         return new AdapterPullResult(payload, sha256(payload));
     }
 
     @Override
     public void probeHealth() {
-        // Probe provider API
+        restClient.get().uri("/health").retrieve().toBodilessEntity();
     }
 
     private String sha256(String input) {

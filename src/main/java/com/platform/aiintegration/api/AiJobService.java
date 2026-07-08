@@ -26,7 +26,11 @@ public interface AiJobService {
 
     Optional<AiJobDto> findById(UUID jobId);
 
+    /** Fetch jobs by source document ID. */
     List<AiJobDto> findByDocument(UUID sourceDocumentId);
+
+    /** Polling endpoint for the Python worker to pull pending extraction jobs. */
+    List<AiJobDto> getPendingJobs();
 
     // ── Command & DTO records ──────────────────────────────────────────────────
 

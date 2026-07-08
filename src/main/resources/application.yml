@@ -68,6 +68,11 @@ platform:
   document:
     max-upload-size-mb: 100
     allowed-extensions: pdf,xlsx,xls,doc,docx,jpg,jpeg,png,tiff
+    s3:
+      endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+      access-key: ${MINIO_ACCESS_KEY:minioadmin}
+      secret-key: ${MINIO_SECRET_KEY:minioadmin}
+      bucket: ${MINIO_BUCKET:drhp-vault}
   extraction:
     max-retries: 5
     confidence-auto-accept-threshold: 0.95
@@ -75,3 +80,16 @@ platform:
   ai:
     default-model: gemini-flash
     extraction-model: gemini-pro
+  registry:
+    mca21:
+      url: ${MCA21_API_URL:https://api.sandbox.mca.gov.in/v1}
+      api-key: ${MCA21_API_KEY:mock-key}
+    sebi:
+      url: ${SEBI_API_URL:https://api.sebi.gov.in/v1}
+      api-key: ${SEBI_API_KEY:mock-key}
+    gstn:
+      url: ${GSTN_API_URL:https://api.sandbox.gstn.gov.in/v1}
+      api-key: ${GSTN_API_KEY:mock-key}
+    ecourts:
+      url: ${ECOURTS_API_URL:https://api.sandbox.ecourts.gov.in/v1}
+      api-key: ${ECOURTS_API_KEY:mock-key}

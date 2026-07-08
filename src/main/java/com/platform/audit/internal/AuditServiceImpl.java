@@ -91,6 +91,17 @@ class AuditServiceImpl implements AuditService {
         return new ChainVerification(true, checked, -1L);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<com.platform.audit.api.AuditLogDto> getLogsByOrganization(UUID organizationId) {
+        return repository.findByOrganizationIdOrderBySeqDesc(organizationId).stream()
+                .map(row -> new com.platform.audit.api.AuditLogDto(
+                        row.getId(), row.getSeq(), row.getOccurredAt(), row.getAction(),
+                        row.getActorType(), row.getActorId(), row.getOrganizationId(),
+                        row.getEntityType(), row.getEntityId(), row.getReason(), row.getRowHash()
+                )).toList();
+    }
+
     private void acquireChainLock() {
         entityManager.createNativeQuery("select pg_advisory_xact_lock(:key)")
                 .setParameter("key", CHAIN_LOCK_KEY)

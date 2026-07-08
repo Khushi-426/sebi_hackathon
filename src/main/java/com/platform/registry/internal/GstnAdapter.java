@@ -1,6 +1,9 @@
 package com.platform.registry.internal;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -11,6 +14,16 @@ import java.util.UUID;
 
 @Component
 class GstnAdapter implements RegistryAdapter {
+
+    private static final Logger log = LoggerFactory.getLogger(GstnAdapter.class);
+    private final RestClient restClient;
+
+    public GstnAdapter(RegistryProperties properties, RestClient.Builder restClientBuilder) {
+        this.restClient = restClientBuilder
+                .baseUrl(properties.gstn().url())
+                .defaultHeader("X-API-Key", properties.gstn().apiKey())
+                .build();
+    }
 
     @Override
     public String getSource() {
@@ -29,24 +42,20 @@ class GstnAdapter implements RegistryAdapter {
 
     @Override
     public AdapterPullResult pull(UUID issuerId, Map<String, Object> parameters) {
-        // Simulates integration with GSP/ASP via user consent per design §3.10
-        String payload = """
-                {
-                  "source": "GSTN",
-                  "gstin": "27AABCS1234F1Z5",
-                  "annualTurnover": {
-                    "FY2023-24": 125000000.00,
-                    "FY2022-23": 98000000.00
-                  },
-                  "returnFilingStatus": "Regular"
-                }
-                """;
+        String gstin = (String) parameters.getOrDefault("gstin", "27AABCS1234F1Z5");
+        log.info("Pulling GSTN data for GSTIN: {}", gstin);
+
+        String payload = restClient.get()
+                .uri("/taxpayer/{gstin}/turnover", gstin)
+                .retrieve()
+                .body(String.class);
+
         return new AdapterPullResult(payload, sha256(payload));
     }
 
     @Override
     public void probeHealth() {
-        // Probe GSP endpoint
+        restClient.get().uri("/health").retrieve().toBodilessEntity();
     }
 
     private String sha256(String input) {

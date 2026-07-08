@@ -11,4 +11,6 @@ interface AiJobRepository extends JpaRepository<AiJob, UUID> {
     List<AiJob> findBySourceDocumentId(UUID sourceDocumentId);
 
     List<AiJob> findByFilingIdAndJobTypeAndStatus(UUID filingId, JobType jobType, String status);
+
+    List<AiJob> findTop10ByStatusOrderByDispatchedAtAsc(String status);
 }
