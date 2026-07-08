@@ -19,6 +19,7 @@ import org.springframework.modulith.Modulithic;
 public class DrhpPlatformApplication {
 
     public static void main(String[] args) {
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"));
         SpringApplication.run(DrhpPlatformApplication.class, args);
     }
 }

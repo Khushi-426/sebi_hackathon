@@ -1,6 +1,7 @@
 package com.platform.issuer.internal;
 
 import com.platform.issuer.api.QuestionDto;
+import com.platform.shared.tenant.TenantContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -29,16 +30,21 @@ class QuestionnaireSeeder {
         if (repository.existsByCode(ISSUER_KYC)) {
             return;
         }
-        List<QuestionDto> questions = List.of(
-                new QuestionDto("q_registered_office", "Registered office address",
-                        "ISSUER", "SELF", "registered_office", "TEXT"),
-                new QuestionDto("q_employee_count", "Total permanent employees as of the latest stub period",
-                        "ISSUER", "SELF", "employee_count", "NUMERIC"),
-                new QuestionDto("q_board_strength", "Number of directors on the board",
-                        "ISSUER", "SELF", "board_strength", "NUMERIC"),
-                new QuestionDto("q_first_board_meeting", "Date of the first board meeting in the current FY",
-                        "ISSUER", "SELF", "first_board_meeting_date", "DATE"));
-        service.createDefinition(ISSUER_KYC, "Issuer KYC & Due Diligence", questions);
-        log.info("Seeded questionnaire definition {}", ISSUER_KYC);
+        TenantContext.setSystem();
+        try {
+            List<QuestionDto> questions = List.of(
+                    new QuestionDto("q_registered_office", "Registered office address",
+                            "ISSUER", "SELF", "registered_office", "TEXT"),
+                    new QuestionDto("q_employee_count", "Total permanent employees as of the latest stub period",
+                            "ISSUER", "SELF", "employee_count", "NUMERIC"),
+                    new QuestionDto("q_board_strength", "Number of directors on the board",
+                            "ISSUER", "SELF", "board_strength", "NUMERIC"),
+                    new QuestionDto("q_first_board_meeting", "Date of the first board meeting in the current FY",
+                            "ISSUER", "SELF", "first_board_meeting_date", "DATE"));
+            service.createDefinition(ISSUER_KYC, "Issuer KYC & Due Diligence", questions);
+            log.info("Seeded questionnaire definition {}", ISSUER_KYC);
+        } finally {
+            TenantContext.clear();
+        }
     }
 }

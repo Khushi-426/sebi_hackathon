@@ -144,7 +144,7 @@ create table shareholder (
     name              varchar(256)  not null,
     pan               varchar(10),
     party_type        varchar(32)   not null,  -- PROMOTER, PROMOTER_GROUP, PUBLIC, INSTITUTION
-    director_id       uuid          references director (id),
+    director_id       uuid          references issuer_party (id),
     deleted_at        timestamptz
 );
 create index ix_shareholder_filing on shareholder (filing_id);

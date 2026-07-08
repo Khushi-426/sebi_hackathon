@@ -60,7 +60,7 @@ class ExtractedFact extends TenantScopedEntity {
     @Column(name = "page_number")
     private Integer pageNumber;
 
-    @Column(name = "bounding_box", length = 256)
+    @Column(name = "bounding_box", columnDefinition = "jsonb")
     private String boundingBox;
 
     @Column(name = "extraction_method", length = 128)

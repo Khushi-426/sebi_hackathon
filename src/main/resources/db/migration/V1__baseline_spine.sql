@@ -106,21 +106,6 @@ create table mfa_enrollment (
     confirmed   boolean      not null
 );
 
--- ---------- Consent (DPDP + GSTN) — schema staged ahead of its module (design 4.2) ----------
-create table consent_record (
-    id                uuid         primary key,
-    version           bigint       not null,
-    created_at        timestamptz  not null,
-    updated_at        timestamptz  not null,
-    issuer_id         uuid         not null,
-    scope             varchar(64)  not null,
-    granted_by        uuid,
-    granted_at        timestamptz,
-    expires_at        timestamptz,
-    revoked_at        timestamptz,
-    evidence_pointer  varchar(512)
-);
-create index ix_consent_scope on consent_record (issuer_id, scope, expires_at);
 
 -- ---------- Audit log (append-only, hash-chained) ----------
 -- `seq` gives the chain a strict total order. There is no version/updated_at: rows are immutable.
